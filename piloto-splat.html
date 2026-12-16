@@ -8,12 +8,14 @@
 </head><body>
 <div id="top"><small>Splat 3D generado desde una foto real · Piloto O 2</small><b>Living</b></div>
 <div id="hint">Arrastra para girar · rueda o pellizco para acercarte · clic derecho para desplazarte</div>
+<div id="diag" style="position:fixed;left:12px;top:70px;z-index:9;font:12px monospace;color:#ffb4b4;max-width:92vw;white-space:pre-wrap"></div>
 <div id="err">No se pudo cargar el visor 3D en este navegador.</div>
+<script>window.addEventListener('error',e=>{document.getElementById('diag').textContent+='ERR: '+(e.message||e.target&&e.target.src||'')+'\n'});window.addEventListener('unhandledrejection',e=>{document.getElementById('diag').textContent+='REJ: '+(e.reason&&e.reason.message||e.reason)+'\n'});</script>
 <script type="module">
 import * as GS from '@mkkellogg/gaussian-splats-3d';
 try{
-const v=new GS.Viewer({cameraUp:[0,-1,0],initialCameraPosition:[0,0,0.9],initialCameraLookAt:[0,0,3.6],sharedMemoryForWorkers:false,gpuAcceleratedSort:false,selfDrivenMode:true});
+document.getElementById('diag').textContent='Cargando visor 3D...\n';const v=new GS.Viewer({cameraUp:[0,-1,0],initialCameraPosition:[0,0,0.9],initialCameraLookAt:[0,0,3.6],sharedMemoryForWorkers:false,gpuAcceleratedSort:false,selfDrivenMode:true});
 await v.addSplatScene('img/piloto/living.splat',{splatAlphaRemovalThreshold:8,showLoadingUI:true,progressiveLoad:false});
-v.start();setTimeout(()=>document.getElementById('hint').style.opacity=0,9000);
+v.start();document.getElementById('diag').textContent='';setTimeout(()=>document.getElementById('hint').style.opacity=0,9000);
 }catch(e){console.error(e);const x=document.getElementById('err');x.style.display='grid';x.textContent='No se pudo cargar el visor 3D: '+e.message}
 </script></body></html>
