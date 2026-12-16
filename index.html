@@ -1,0 +1,289 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="color-scheme" content="light dark"></head><title>Propital home con recorrido</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="claude:search" content="Maqueta de la home de Propital, asesoría de inversión inmobiliaria en Chile, que abre con un recorrido en video que avanza con el scroll: fachada, entrada a un departamento y vista de la ciudad con la cordillera. Debajo repite el contenido actual del sitio: cifras, proyectos destacados con precio desde, servicios, preguntas frecuentes y botón para agendar asesoría gratuita. Edificio generado con IA, solo para revisión.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+  /* Concepto: la película es la portada; el sitio actual continúa debajo con su mismo contenido.
+     Marca: navy #000E4C, azul #0084FE, fondo claro azulado, Inter. Sin gradientes decorativos ni vidrio. */
+  :root {
+    --bg: #F4F7FC; --fg: #0B1433; --muted: #4A5675; --navy: #000E4C; --accent: #0084FE; --accent-ink: #FFFFFF;
+    --card: #FFFFFF; --line: #D5DCEC; --soft: #EAF1FC; --ok: #0A7A4B; --ok-bg: #E3F6EC;
+    --scrim: rgba(0, 14, 76, 0.55);
+    --font: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    --ease: cubic-bezier(0.25, 1, 0.5, 1);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #050B24; --fg: #E9EEFB; --muted: #A8B3D1; --card: #0C1740; --line: #1E2B5E; --soft: #0F1C4F;
+      --accent: #3D9DFF; --accent-ink: #00102E; --ok: #5FD3A0; --ok-bg: #0E2E26; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #050B24; --fg: #E9EEFB; --muted: #A8B3D1; --card: #0C1740; --line: #1E2B5E; --soft: #0F1C4F;
+    --accent: #3D9DFF; --accent-ink: #00102E; --ok: #5FD3A0; --ok-bg: #0E2E26; color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--font); font-size: 16px; line-height: 1.55; }
+  .gutter { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+  .wrap { max-width: 1200px; margin-inline: auto; }
+  h2 { margin: 0; letter-spacing: -0.035em; line-height: 1.08; text-wrap: balance; }
+  .kicker { font-size: 12px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--accent); }
+
+  /* Portada: película */
+  .film { position: relative; height: 600svh; background: #0b1020; }
+  .stage { position: sticky; top: 0; height: 100svh; overflow: hidden; background: #0b1020 center / cover no-repeat; }
+  .stage video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .stage::after { content: ""; position: absolute; inset: auto 0 0 0; height: 55%; background: linear-gradient(to top, var(--scrim), transparent); pointer-events: none; }
+  .bar { position: absolute; z-index: 3; top: 0; left: 0; right: 0; display: flex; align-items: center; gap: 16px;
+    padding-top: calc(env(safe-area-inset-top, 0px) + 14px); padding-bottom: 14px; }
+  .brand { font-weight: 700; font-size: 22px; letter-spacing: -0.03em; color: #fff; text-decoration: none; text-shadow: 0 1px 12px rgba(0,0,0,.35); margin-right: auto; }
+  .nav { display: none; gap: 22px; }
+  .nav a { color: #fff; text-decoration: none; font-size: 14px; font-weight: 500; text-shadow: 0 1px 10px rgba(0,0,0,.4); }
+  .top-cta { display: none; min-height: 40px; align-items: center; padding: 0 16px; border-radius: 8px; background: var(--accent); color: var(--accent-ink); font-weight: 600; font-size: 14px; text-decoration: none; }
+  .tag { font-size: 12px; font-weight: 600; color: #000E4C; background: #fff; border-radius: 999px; padding: 8px 12px; min-height: 32px; display: inline-flex; align-items: center; }
+  @media (min-width: 900px) { .nav, .top-cta { display: flex; } }
+
+  .panel { position: absolute; z-index: 3; left: 0; right: 0; bottom: 0; display: grid; gap: 16px; padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 20px); }
+  .caps { display: grid; align-items: end; max-width: 520px; }
+  .cap { grid-area: 1 / 1; align-self: end; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 20px; opacity: 0; transform: translateY(12px); transition: opacity 560ms var(--ease), transform 560ms var(--ease); pointer-events: none; }
+  .cap[data-on="true"] { opacity: 1; transform: none; pointer-events: auto; }
+  .cap .kicker { display: block; margin-bottom: 8px; }
+  .cap h1, .cap h2 { margin: 0 0 8px; font-size: clamp(26px, 3.6vw, 40px); font-weight: 700; line-height: 1.08; letter-spacing: -0.035em; text-wrap: balance; }
+  .cap p { margin: 0; color: var(--muted); max-width: 44ch; }
+  .cap .row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+  .cap .note { margin-top: 10px; font-size: 13px; color: var(--muted); }
+  .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 20px; border-radius: 10px; font-weight: 600; text-decoration: none; transition: transform 200ms var(--ease); }
+  .btn:hover { transform: translateY(-1px); }
+  .btn-p { background: var(--accent); color: var(--accent-ink); }
+  .btn-s { border: 1px solid var(--line); color: var(--fg); background: transparent; }
+  a:focus-visible, summary:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+
+  .rail { display: flex; align-items: center; gap: 10px; color: #fff; font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; }
+  .rail .track { flex: 1; max-width: 520px; height: 4px; border-radius: 4px; background: rgba(255,255,255,.35); overflow: hidden; }
+  .rail .fill { display: block; height: 100%; width: 100%; background: #fff; transform-origin: left; transform: scaleX(0); }
+  .hint { position: absolute; z-index: 3; right: max(16px, env(safe-area-inset-right, 0px)); bottom: calc(env(safe-area-inset-bottom, 0px) + 30px); color: #fff; font-size: 13px; font-weight: 600; display: none; }
+  @media (min-width: 720px) { .hint { display: block; } .panel { padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 36px); } }
+  .loading { position: absolute; z-index: 4; inset: 0; display: grid; place-items: center; background: #0b1020; color: #fff; font-weight: 600; }
+  .loading[hidden] { display: none !important; }
+
+  /* Cifras */
+  .stats { padding-block: clamp(40px, 7vw, 72px); }
+  .stats-in { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 28px 24px; display: grid; gap: 24px; }
+  .stats dl { margin: 0; }
+  .stat-big dd { margin: 0; font-size: clamp(48px, 9vw, 84px); line-height: 1; letter-spacing: -0.045em; font-weight: 700; color: var(--navy); font-variant-numeric: tabular-nums; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .stat-big dd { color: #fff; } }
+  :root[data-theme="dark"] .stat-big dd { color: #fff; }
+  .stat-big dt { margin-top: 6px; color: var(--muted); font-size: 15px; }
+  .stat-list { display: grid; gap: 0; }
+  .stat-list div { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 12px 0; border-top: 1px solid var(--line); }
+  .stat-list dt { color: var(--muted); font-size: 15px; }
+  .stat-list dd { margin: 0; font-weight: 700; font-size: 22px; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+  @media (min-width: 860px) { .stats-in { grid-template-columns: 1fr 1.4fr; align-items: end; padding: 36px 40px; gap: 48px; }
+    .stat-list { grid-template-columns: repeat(3, 1fr); gap: 24px; } .stat-list div { display: block; padding: 14px 0 0; }
+    .stat-list dd { display: block; font-size: 30px; margin-top: 4px; } .stat-list dt { font-size: 14px; } }
+
+  /* Proyectos */
+  .sec { padding-block: clamp(48px, 8vw, 96px); }
+  .sec-h { display: grid; gap: 12px; margin-bottom: 32px; max-width: 760px; }
+  .sec-h h2 { font-size: clamp(30px, 5vw, 48px); }
+  .sec-h p { margin: 0; color: var(--muted); max-width: 56ch; }
+  .grid { display: grid; gap: 16px; grid-template-columns: 1fr; }
+  @media (min-width: 640px) { .grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (min-width: 1000px) { .grid { grid-template-columns: repeat(3, 1fr); gap: 20px; } }
+  .pc { background: var(--card); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; display: flex; flex-direction: column; min-width: 0; }
+  .pc img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; display: block; background: var(--soft); }
+  .pc .b { padding: 16px 18px 18px; display: grid; gap: 10px; }
+  .badge { justify-self: start; font-size: 12px; font-weight: 600; letter-spacing: .04em; color: var(--ok); background: var(--ok-bg); border-radius: 999px; padding: 4px 10px; }
+  .pc h3 { margin: 0; font-size: 20px; letter-spacing: -0.02em; line-height: 1.2; }
+  .pc .loc { color: var(--muted); font-size: 14px; }
+  .price small { display: block; font-size: 12px; font-weight: 600; letter-spacing: .08em; color: var(--muted); }
+  .price strong { font-size: 26px; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+  .meta { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 13px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 10px; }
+  .more { margin-top: 28px; }
+
+  /* Servicios */
+  .svc { display: grid; gap: 16px; }
+  @media (min-width: 860px) { .svc { grid-template-columns: repeat(12, 1fr); } .svc .c1 { grid-column: span 7; } .svc .c2 { grid-column: span 5; } .svc .c3 { grid-column: span 5; } .svc .c4 { grid-column: span 7; } }
+  .sv { border-radius: 14px; padding: 24px; display: grid; gap: 10px; align-content: start; background: var(--card); border: 1px solid var(--line); }
+  .sv.navy { background: var(--navy); border-color: var(--navy); color: #fff; }
+  .sv.navy p, .sv.navy li { color: #D5DCEC; }
+  .sv.navy .kicker { color: #7DBBFF; }
+  .sv h3 { margin: 0; font-size: 22px; letter-spacing: -0.02em; }
+  .sv p { margin: 0; color: var(--muted); max-width: 52ch; }
+  .sv ul { margin: 6px 0 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 8px; }
+  .sv li { font-size: 13px; font-weight: 500; color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 6px 12px; min-height: 32px; display: inline-flex; align-items: center; }
+  .sv.navy li { border-color: #2C3D87; }
+
+  /* Preguntas */
+  .faq { display: grid; gap: 10px; max-width: 820px; }
+  .faq details { background: var(--card); border: 1px solid var(--line); border-radius: 12px; }
+  .faq summary { cursor: pointer; list-style: none; display: flex; justify-content: space-between; gap: 16px; align-items: center; min-height: 56px; padding: 12px 18px; font-weight: 600; }
+  .faq summary::-webkit-details-marker { display: none; }
+  .faq summary::after { content: "+"; font-size: 22px; color: var(--accent); flex: none; }
+  .faq details[open] summary::after { content: "–"; }
+  .faq p { margin: 0; padding: 0 18px 18px; color: var(--muted); }
+
+  /* Cierre */
+  .end { background: var(--navy); color: #fff; padding-block: clamp(56px, 10vw, 104px); }
+  .end .in { max-width: 760px; display: grid; gap: 18px; justify-items: start; }
+  .end h2 { font-size: clamp(30px, 5vw, 48px); }
+  .end p { margin: 0; color: #C8D2EE; max-width: 52ch; }
+  .legal { padding-block: 20px calc(env(safe-area-inset-bottom, 0px) + 20px); font-size: 13px; color: var(--muted); border-top: 1px solid var(--line); }
+
+  /* Movimiento reducido: sin scrub, todo visible y estático */
+  .rm .film { height: auto; }
+  .rm .stage { position: relative; height: auto; display: grid; }
+  .rm .stage video { position: relative; height: 56svh; }
+  .rm .stage::after, .rm .rail, .rm .hint { display: none; }
+  .rm .panel { position: relative; padding-block: 20px; background: var(--bg); }
+  .rm .caps { display: grid; gap: 22px; max-width: 720px; }
+  .rm .cap { grid-area: auto; opacity: 1; transform: none; border: 0; padding: 0; background: none; }
+  .rm .bar { position: relative; background: #0b1020; }
+</style>
+
+<header class="film" id="film">
+  <div class="stage" id="stage" style="background-image: url('poster.jpg')">
+    <video id="v" muted playsinline preload="auto" poster="poster.jpg" aria-label="Recorrido por la fachada y el interior de un edificio residencial"></video>
+    <div class="loading" id="loading" role="status">Cargando recorrido…</div>
+
+    <div class="bar gutter">
+      <a class="brand" href="#film">propital</a>
+      <nav class="nav" aria-label="Principal">
+        <a href="#proyectos">Proyectos</a><a href="#servicios">Servicios</a><a href="#preguntas">Preguntas</a>
+      </nav>
+      <a class="top-cta" href="https://www.propital.com/contacto" target="_blank" rel="noopener">Comenzar inversión</a>
+      <span class="tag">Maqueta · imagen generada con IA</span>
+    </div>
+
+    <div class="panel gutter">
+      <div class="caps" id="caps" aria-live="polite">
+        <div class="cap" data-on="true">
+          <span class="kicker">Inversión inmobiliaria inteligente</span>
+          <h1>Haz crecer tu patrimonio con arriendos.</h1>
+          <p>Departamentos nuevos, elegidos con números claros. Te acompañamos desde la asesoría hasta tu primer arriendo.</p>
+          <div class="row">
+            <a class="btn btn-p" href="https://www.propital.com/contacto" target="_blank" rel="noopener">Quiero una asesoría gratuita</a>
+            <a class="btn btn-s" href="#proyectos">Ver proyectos</a>
+          </div>
+          <div class="note">Asesoría sin costo ni compromiso.</div>
+        </div>
+        <div class="cap"><span class="kicker">01 · ¿Por qué Propital?</span><h2>Te ayudamos a elegir bien</h2><p>Analizamos tu situación financiera y recomendamos el departamento que mejor se ajusta a tus objetivos de renta y plusvalía.</p></div>
+        <div class="cap"><span class="kicker">02 · ¿Por qué Propital?</span><h2>Proyectos verificados</h2><p>Cada inmobiliaria y proyecto pasa por nuestro análisis antes de ofrecerlo.</p></div>
+        <div class="cap"><span class="kicker">03 · ¿Por qué Propital?</span><h2>Números claros, sin letra chica</h2><p>Te mostramos la rentabilidad proyectada, el flujo de arriendo estimado y los costos reales, sin sorpresas.</p></div>
+        <div class="cap"><span class="kicker">Cómo te acompañamos</span><h2>No tienes que hacerlo solo</h2><p>Te acompañamos en la compra, la escrituración, la entrega y el arriendo.</p></div>
+      </div>
+      <div class="rail" aria-hidden="true"><span id="step">1 / 5</span><span class="track"><span class="fill" id="fill"></span></span></div>
+    </div>
+    <div class="hint" aria-hidden="true">Desliza para avanzar</div>
+  </div>
+</header>
+
+<section class="stats gutter" aria-label="Propital en cifras">
+  <div class="wrap stats-in">
+    <dl class="stat-big"><dt>Inversionistas activos</dt><dd>3.000+</dd></dl>
+    <dl class="stat-list">
+      <div><dt>ROI promedio anual</dt><dd>32,4%</dd></div>
+      <div><dt>Proyectos verificados</dt><dd>150+</dd></div>
+      <div><dt>Capital gestionado</dt><dd>US$300M+</dd></div>
+    </dl>
+  </div>
+</section>
+
+<section class="sec gutter" id="proyectos">
+  <div class="wrap">
+    <div class="sec-h">
+      <span class="kicker">Catálogo verificado</span>
+      <h2>Proyectos destacados listos para invertir.</h2>
+      <p>Una selección de nuestro catálogo de departamentos de renta, con análisis de rentabilidad y verificados por nuestro equipo.</p>
+    </div>
+    <div class="grid">
+      <article class="pc"><img src="img/p0.jpg" alt="Imagen referencial de Independencia 847 Oficinas" loading="lazy"><div class="b"><span class="badge">ENTREGA INMEDIATA</span><h3>Independencia 847 Oficinas</h3><div class="loc">Independencia · Entrega inmediata</div><div class="price"><small>DESDE</small><strong>UF 1.407</strong></div><div class="meta"><span>SOCOVESA</span><span>16,1 m²</span><span>22 uds</span></div></div></article>
+      <article class="pc"><img src="img/p1.jpg" alt="Imagen referencial de Alto Buzeta (MT)" loading="lazy"><div class="b"><span class="badge">ENTREGA INMEDIATA</span><h3>Alto Buzeta (MT)</h3><div class="loc">Cerrillos · Entrega inmediata</div><div class="price"><small>DESDE</small><strong>UF 1.497</strong></div><div class="meta"><span>MAESTRA</span><span>21,49 m²</span><span>84 uds</span></div></div></article>
+      <article class="pc"><img src="img/p2.jpg" alt="Imagen referencial de Don Tomás" loading="lazy"><div class="b"><span class="badge">ENTREGA INMEDIATA</span><h3>Don Tomás</h3><div class="loc">Conchalí · Entrega inmediata</div><div class="price"><small>DESDE</small><strong>UF 1.528</strong></div><div class="meta"><span>CRESCER</span><span>22,39 m²</span><span>68 uds</span></div></div></article>
+      <article class="pc"><img src="img/p3.jpg" alt="Imagen referencial de Eco Estacion" loading="lazy"><div class="b"><span class="badge">ENTREGA INMEDIATA</span><h3>Eco Estacion</h3><div class="loc">Estación Central · Entrega inmediata</div><div class="price"><small>DESDE</small><strong>UF 1.660</strong></div><div class="meta"><span>FUNDAMENTA</span><span>30,68 m²</span><span>128 uds</span></div></div></article>
+      <article class="pc"><img src="img/p4.jpg" alt="Imagen referencial de M Now" loading="lazy"><div class="b"><span class="badge">ENTREGA INMEDIATA</span><h3>M Now</h3><div class="loc">Entrega inmediata</div><div class="price"><small>DESDE</small><strong>UF 1.727</strong></div><div class="meta"><span>TRAYECTA</span><span>28,21 m²</span><span>142 uds</span></div></div></article>
+      <article class="pc"><img src="img/p5.jpg" alt="Imagen referencial de Brisas de San Fernando" loading="lazy"><div class="b"><span class="badge">ENTREGA INMEDIATA</span><h3>Brisas de San Fernando</h3><div class="loc">San Fernando · Entrega inmediata</div><div class="price"><small>DESDE</small><strong>UF 1.800</strong></div><div class="meta"><span>AUSDAUER</span><span>43,44 m²</span><span>35 uds</span></div></div></article>
+    </div>
+    <div class="more"><a class="btn btn-p" href="https://www.propital.com/proyectos" target="_blank" rel="noopener">Ver todos los proyectos</a></div>
+  </div>
+</section>
+
+<section class="sec gutter" id="servicios">
+  <div class="wrap">
+    <div class="sec-h">
+      <span class="kicker">Cómo te acompañamos</span>
+      <h2>Todo lo que necesitas para invertir con confianza.</h2>
+      <p>Desde elegir el departamento correcto hasta recibir tu primer arriendo, nuestro equipo te guía en cada etapa del proceso de inversión.</p>
+    </div>
+    <div class="svc">
+      <article class="sv navy c1"><span class="kicker">Consultoría</span><h3>Asesoría personalizada</h3><p>Evaluamos tu capacidad de inversión y tu perfil de riesgo para recomendarte las mejores opciones de departamentos para renta.</p><ul><li>Capacidad de inversión</li><li>Asesor dedicado</li><li>Seguimiento post-compra</li></ul></article>
+      <article class="sv c2"><span class="kicker">Propiedades</span><h3>Departamentos seleccionados</h3><p>Accede a proyectos nuevos en blanco, verde y entrega inmediata, con convenios directos con las principales inmobiliarias del país.</p><ul><li>Pre-venta y entrega inmediata</li><li>Inmobiliarias verificadas</li><li>Alta demanda de arriendo</li></ul></article>
+      <article class="sv c3"><span class="kicker">Tecnología</span><h3>Análisis de rentabilidad</h3><p>Proyectamos el flujo de arriendo, la plusvalía esperada y los costos reales para que tomes decisiones con números claros y verificables.</p><ul><li>Proyección de arriendo</li><li>Costos reales</li><li>Retorno a 5-10 años</li></ul></article>
+      <article class="sv navy c4"><span class="kicker">Gestión</span><h3>Acompañamiento completo</h3><p>Te acompañamos en la compra, la escrituración, la entrega y el arriendo. No tienes que hacerlo solo.</p><ul><li>Compra y escrituración</li><li>Coordinación hasta entrega</li><li>Seguimiento en el tiempo</li></ul></article>
+    </div>
+  </div>
+</section>
+
+<section class="sec gutter" id="preguntas">
+  <div class="wrap">
+    <div class="sec-h"><h2>Preguntas frecuentes.</h2></div>
+    <div class="faq">
+      <details><summary>¿Cuál es el monto mínimo para empezar a invertir?</summary><p>Puedes empezar a evaluar oportunidades desde $1.000.000 de capital disponible. En tu asesoría gratuita revisamos tu capacidad de inversión y crédito para recomendarte el departamento que mejor se ajusta a tu presupuesto.</p></details>
+      <details><summary>¿Cómo funciona el proceso de inversión con Propital?</summary><p>Primero analizamos tu perfil inversionista (24 horas). Luego, en una consulta personalizada de 60 minutos, definimos tu estrategia. Después te damos acceso a nuestra cartera de departamentos de renta con análisis detallado de cada oportunidad, y te acompañamos desde la reserva hasta la entrega.</p></details>
+      <details><summary>¿En cuánto tiempo se ven resultados de la inversión?</summary><p>Trabajamos proyectos en blanco, verde y entrega inmediata, según tu objetivo. La proyección de rentabilidad (arriendo más plusvalía) se calcula a 5-10 años de horizonte, con números claros sobre flujo de arriendo y costos reales antes de que decidas.</p></details>
+      <details><summary>¿Quién se encarga de arrendar mi departamento?</summary><p>Te acompañamos en la coordinación hasta la entrega y en el arriendo: proyectamos el flujo de arriendo esperado y te apoyamos en el seguimiento de tu inversión en el tiempo, con un asesor dedicado durante todo el proceso.</p></details>
+      <details><summary>¿Los proyectos e inmobiliarias están verificados?</summary><p>Sí. Cada inmobiliaria y proyecto pasa por nuestro análisis antes de ofrecerlo, con convenios directos con las principales inmobiliarias del país — no publicamos oportunidades sin revisar primero su respaldo y trayectoria.</p></details>
+      <details><summary>¿La asesoría tiene algún costo?</summary><p>No. La asesoría es gratuita y sin compromiso: evaluamos tu situación financiera y te recomendamos opciones sin que tengas que comprometerte a nada.</p></details>
+    </div>
+  </div>
+</section>
+
+<section class="end gutter">
+  <div class="wrap in">
+    <h2>¿Listo para invertir con los expertos?</h2>
+    <p>Agenda tu asesoría gratuita y sin compromiso.</p>
+    <a class="btn btn-p" href="https://www.propital.com/contacto" target="_blank" rel="noopener">Agenda tu asesoría gratuita</a>
+  </div>
+</section>
+<footer class="legal gutter"><div class="wrap">Imágenes referenciales. El edificio del recorrido fue generado con IA y no corresponde a un proyecto real. Proyectos, precios y cifras tomados de propital.com a la fecha de esta maqueta; valores referenciales en UF, sujetos a disponibilidad. Maqueta solo para revisión interna.</div></footer>
+
+<script>
+(function () {
+  var film = document.getElementById('film'), v = document.getElementById('v'), loading = document.getElementById('loading');
+  var caps = [].slice.call(document.querySelectorAll('.cap')), fill = document.getElementById('fill'), stepEl = document.getElementById('step');
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var cur = 0, dur = 0, active = 0, primed = false, started = false;
+  function clamp(x, a, b) { return Math.min(b, Math.max(a, x)); }
+  function progress() { var total = film.offsetHeight - window.innerHeight; return total > 0 ? clamp(-film.getBoundingClientRect().top / total, 0, 1) : 0; }
+  function setChapter(p) {
+    var i = Math.min(caps.length - 1, Math.floor(p * caps.length));
+    if (i !== active) { caps[active].dataset.on = 'false'; caps[i].dataset.on = 'true'; active = i; }
+    stepEl.textContent = (active + 1) + ' / ' + caps.length;
+    fill.style.transform = 'scaleX(' + p.toFixed(4) + ')';
+  }
+  function tick() {
+    var p = progress(), target = p * dur;
+    cur += (target - cur) * 0.14;
+    if (Math.abs(target - cur) < 0.004) cur = target;
+    if (!v.seeking && Math.abs(v.currentTime - cur) > 1 / 48) v.currentTime = cur;
+    setChapter(p);
+    requestAnimationFrame(tick);
+  }
+  function prime() { if (primed) return; primed = true; var pr = v.play(); if (pr && pr.then) pr.then(function () { v.pause(); }).catch(function () {}); }
+  function start() {
+    if (started) return; started = true;
+    dur = v.duration || 13; loading.hidden = true;
+    if (reduce) { document.documentElement.classList.add('rm'); v.loop = true; v.controls = true; v.play().catch(function () {}); return; }
+    window.addEventListener('touchstart', prime, { once: true, passive: true });
+    window.addEventListener('scroll', prime, { once: true, passive: true });
+    requestAnimationFrame(tick);
+  }
+  v.addEventListener('loadeddata', start);
+  v.addEventListener('error', function () { loading.textContent = 'No se pudo cargar el video'; });
+  window.__setVideo = function (src) { v.src = src; v.load(); if (v.readyState >= 2) start(); };
+})();
+</script>
+<script>window.__setVideo(window.matchMedia("(min-width: 900px)").matches ? "recorrido-hd.mp4" : "recorrido-sd.mp4")</script>
+</html>
