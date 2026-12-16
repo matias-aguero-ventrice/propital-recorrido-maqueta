@@ -7,3 +7,7 @@ Maqueta para revisión interna: es la home actual de propital.com con su portada
 - Imágenes de proyectos y precios cargan desde propital.com; son referenciales y cambian con el catálogo.
 - Sin formularios; los botones de contacto llevan a https://www.propital.com/contacto.
 - Archivos: `index.html`, `recorrido-hd-v3.mp4` (escritorio, 1080p), `recorrido-m-v3.mp4` (celular, vertical 9:16), imágenes de arranque `hero-*`, `fonts/` y `vercel.json` (caché larga; al cambiar un video, cambia el sufijo de versión).
+
+
+## Efectos de scroll
+La maqueta carga el JS real de propital.com (hidratado sobre el HTML capturado): se mantienen los efectos de scroll del sitio (escenario fotografico fijo por escena, barra de lectura, contadores, guia lateral, menu movil). La analitica de terceros (PostHog, GA, Pixel) queda bloqueada por CSP.
