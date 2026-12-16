@@ -1,0 +1,71 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Recorrido interactivo · Piloto O 2</title>
+<style>
+*{box-sizing:border-box;margin:0}html,body{height:100%;background:#0b0b0c;color:#fff;font-family:Inter,system-ui,sans-serif;overflow:hidden;overscroll-behavior:none}
+#stage{position:fixed;inset:0;touch-action:none;cursor:grab;overflow:hidden}#stage.drag{cursor:grabbing}
+.world{position:absolute;left:0;top:0;transform-origin:0 0;transition:opacity .7s ease;will-change:transform,opacity}
+.world img{width:100%;height:100%;display:block;user-select:none;-webkit-user-drag:none;pointer-events:none}
+.world.out{opacity:0}
+.hs{position:absolute;width:56px;height:56px;margin:-28px 0 0 -28px;border-radius:50%;border:0;background:rgba(255,255,255,.2);backdrop-filter:blur(6px);cursor:pointer;display:grid;place-items:center;animation:p 2.2s infinite}
+.hs::after{content:"";width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.15)}
+.hs span{position:absolute;bottom:64px;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:13px;background:rgba(10,10,10,.72);padding:6px 10px;border-radius:999px;opacity:0;transition:.2s;pointer-events:none}
+.hs:hover span,.hs:focus-visible span{opacity:1}
+@keyframes p{0%{box-shadow:0 0 0 0 rgba(255,255,255,.5)}70%,100%{box-shadow:0 0 0 22px rgba(255,255,255,0)}}
+#top{position:fixed;top:0;left:0;right:0;padding:calc(14px + env(safe-area-inset-top)) 16px 40px;background:linear-gradient(#000a,#0000);display:flex;justify-content:space-between;align-items:flex-start;gap:12px;pointer-events:none}
+#top b{display:block;font-size:20px;font-weight:600}#top small{opacity:.75;font-size:12px}
+#ctrl{display:flex;gap:8px;pointer-events:auto}
+button.c{min-width:44px;min-height:44px;border-radius:12px;border:0;background:rgba(20,20,20,.6);backdrop-filter:blur(8px);color:#fff;font-size:20px;cursor:pointer}
+#chips{position:fixed;left:0;right:0;bottom:0;padding:40px 12px calc(14px + env(safe-area-inset-bottom));background:linear-gradient(#0000,#000b);display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}
+#chips button{flex:none;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid #fff4;background:rgba(20,20,20,.6);backdrop-filter:blur(8px);color:#fff;font-size:14px;cursor:pointer}
+#chips button.on{background:#fff;color:#111;border-color:#fff}
+#hint{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:rgba(10,10,10,.7);padding:10px 16px;border-radius:999px;font-size:13px;pointer-events:none;transition:opacity 1s}
+</style></head><body>
+<div id="stage"></div>
+<div id="top"><div><small>Fotografías reales · Piloto O 2</small><b id="name"></b></div><div id="ctrl"><button class="c" id="zi" aria-label="Acercar">+</button><button class="c" id="zo" aria-label="Alejar">−</button><button class="c" id="pv" aria-label="Anterior">‹</button><button class="c" id="nx" aria-label="Siguiente">›</button></div></div>
+<div id="hint">Arrastra para mirar · toca los puntos para avanzar</div>
+<div id="chips"></div>
+<script>
+// Escenas: foto, nombre, punto de acceso a la siguiente [x,y en % de la foto, etiqueta, destino]
+const S=[
+ {f:12,n:'Terraza',h:[[88,50,'Entrar al living',1]]},
+ {f:3,n:'Living',h:[[50,45,'Ver el ventanal',2]]},
+ {f:13,n:'Ventanal',h:[[60,85,'Living y cocina',3]]},
+ {f:5,n:'Living y cocina',h:[[72,60,'Ir a la cocina',4]]},
+ {f:4,n:'Cocina',h:[[55,80,'Ver la cocina',5]]},
+ {f:2,n:'Cocina',h:[[60,90,'Ir al dormitorio',6]]},
+ {f:9,n:'Pasillo',h:[[60,60,'Entrar al dormitorio',7]]},
+ {f:7,n:'Dormitorio',h:[[50,90,'Ver la cabecera',8]]},
+ {f:6,n:'Dormitorio',h:[[12,45,'Ir al baño',9]]},
+ {f:11,n:'Baño',h:[[20,80,'Ver la ducha',10]]},
+ {f:10,n:'Ducha',h:[[50,50,'Volver al inicio',0]]}];
+const CH=[['Terraza',0],['Living',1],['Cocina',4],['Dormitorio',7],['Baño',9]];
+const st=document.getElementById('stage'),nm=document.getElementById('name'),ch=document.getElementById('chips');
+let cur=-1,w=null,iw=1,ih=1,base=1,z=1,tx=0,ty=0;
+CH.forEach(([l,i])=>{const b=document.createElement('button');b.textContent=l;b.dataset.i=i;b.onclick=()=>go(i);ch.appendChild(b)});
+function clamp(){const W=innerWidth,H=innerHeight,s=base*z,pw=iw*s,ph=ih*s;
+ tx=pw<=W?(W-pw)/2:Math.min(0,Math.max(W-pw,tx));ty=ph<=H?(H-ph)/2:Math.min(0,Math.max(H-ph,ty));
+ w.style.width=iw+'px';w.style.height=ih+'px';w.style.transform=`translate(${tx}px,${ty}px) scale(${s})`;
+ w.querySelectorAll('.hs').forEach(e=>e.style.transform=`scale(${1/s})`)}
+function fit(){base=Math.max(innerWidth/iw,innerHeight/ih)}
+function go(i){const sc=S[i],old=w;cur=i;nm.textContent=sc.n;
+ document.querySelectorAll('#chips button').forEach(b=>{const k=+b.dataset.i,nx=CH.find(c=>c[1]>k)?.[1]??99;b.classList.toggle('on',k<=i&&i<nx)});
+ const img=new Image();img.onload=()=>{iw=img.naturalWidth;ih=img.naturalHeight;fit();z=1.12;
+  const n=document.createElement('div');n.className='world out';n.appendChild(img);
+  sc.h.forEach(([x,y,l,t])=>{const b=document.createElement('button');b.className='hs';b.style.left=x+'%';b.style.top=y+'%';b.setAttribute('aria-label',l);b.innerHTML='<span>'+l+'</span>';b.onclick=e=>{e.stopPropagation();go(t)};b.onpointerdown=e=>e.stopPropagation();n.appendChild(b)});
+  st.appendChild(n);w=n;tx=(innerWidth-iw*base*z)/2;ty=(innerHeight-ih*base*z)/2;clamp();
+  requestAnimationFrame(()=>{n.classList.remove('out');if(old){old.classList.add('out');setTimeout(()=>old.remove(),800)}});
+  const t0=performance.now(),z0=1.12,z1=1;(function a(t){const u=Math.min(1,(t-t0)/1200),e=1-Math.pow(1-u,3);
+   if(w!==n)return;const cx=(innerWidth/2-tx)/(base*z),cy=(innerHeight/2-ty)/(base*z);z=z0+(z1-z0)*e;tx=innerWidth/2-cx*base*z;ty=innerHeight/2-cy*base*z;clamp();if(u<1)requestAnimationFrame(a)})(t0)};
+ img.src='img/piloto/'+sc.f+'.jpg'}
+function zoom(f,cx=innerWidth/2,cy=innerHeight/2){const nz=Math.min(3,Math.max(1,z*f));const k=nz/z,px=cx-tx,py=cy-ty;tx=cx-px*k;ty=cy-py*k;z=nz;clamp()}
+let pts=new Map(),pd=0;
+st.onpointerdown=e=>{st.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);st.classList.add('drag');pd=0};
+st.onpointermove=e=>{if(!pts.has(e.pointerId))return;const o=pts.get(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);
+ if(pts.size==2){const [a,b]=[...pts.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pd)zoom(d/pd,(a[0]+b[0])/2,(a[1]+b[1])/2);pd=d;return}
+ tx+=e.clientX-o[0];ty+=e.clientY-o[1];clamp()};
+st.onpointerup=st.onpointercancel=e=>{pts.delete(e.pointerId);pd=0;st.classList.remove('drag')};
+st.onwheel=e=>{e.preventDefault();zoom(e.deltaY<0?1.12:1/1.12,e.clientX,e.clientY)};
+zi.onclick=()=>zoom(1.3);zo.onclick=()=>zoom(1/1.3);pv.onclick=()=>go((cur+S.length-1)%S.length);nx.onclick=()=>go((cur+1)%S.length);
+addEventListener('keydown',e=>{if(e.key=='ArrowRight')nx.click();if(e.key=='ArrowLeft')pv.click();if(e.key=='+')zi.click();if(e.key=='-')zo.click()});
+addEventListener('resize',()=>{fit();clamp()});
+setTimeout(()=>hint.style.opacity=0,5000);go(0);
+</script></body></html>
