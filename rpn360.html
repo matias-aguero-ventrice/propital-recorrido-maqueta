@@ -1,0 +1,114 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><style>body{margin:0}[hidden]{display:none!important}</style><title>Residential Park 2D+2B</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@500;700&display=swap">
+<style>
+:root{color-scheme:dark;--l:max(16px,env(safe-area-inset-left,0px));--r:max(16px,env(safe-area-inset-right,0px))}
+*{box-sizing:border-box}
+html,body{height:100%;overflow:hidden}
+body{background:#1c1713;color:#fff;font:500 16px/1.4 Figtree,system-ui,sans-serif}
+canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;outline-offset:-4px}
+canvas:active{cursor:grabbing}
+header{position:fixed;left:0;right:0;top:0;pointer-events:none;padding:calc(env(safe-area-inset-top,0px) + 16px) calc(var(--r) + 90px) 40px var(--l);background:linear-gradient(#000a,#0000)}
+h1{font-size:20px;line-height:1.2;margin:0;font-weight:700}
+header p{margin:3px 0 0;font-size:14px}
+#map{position:fixed;left:var(--l);top:calc(env(safe-area-inset-top,0px) + 84px);width:min(230px,40vw);background:#fffffff0;border-radius:10px;padding:8px}
+#map svg{display:block;width:100%}
+#map g{cursor:pointer}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;padding:28px var(--r) calc(env(safe-area-inset-bottom,0px) + 14px) var(--l);pointer-events:none;background:linear-gradient(#0000,#000a)}
+#rooms{display:flex;gap:8px;overflow-x:auto;max-width:100%;padding:4px;scrollbar-width:none;pointer-events:auto}
+#rooms::-webkit-scrollbar{display:none}
+button{font:inherit;font-weight:700;color:#1c1713;background:#fff;border:0;border-radius:24px;min-height:44px;min-width:44px;padding:0 16px;cursor:pointer;pointer-events:auto;flex:none}
+button[aria-pressed=true]{background:#ff7a3d}
+button[aria-busy=true]{opacity:.6}
+button:focus-visible,canvas:focus-visible{outline:3px solid #ff7a3d;outline-offset:2px}
+.zoom{display:flex;gap:8px}
+nav small{flex-basis:100%;text-align:center;font-size:13px;line-height:1.35}
+.go{position:fixed;left:0;top:0;translate:-50% -50%;box-shadow:0 2px 14px #0008}
+#msg{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;text-align:center;padding:24px;background:#1c1713}
+#msg i{display:block;width:min(260px,70vw);height:6px;border-radius:3px;background:#fff3;margin-top:14px;overflow:hidden}
+#msg b{display:block;height:100%;width:0;background:#ff7a3d}
+@media(max-width:700px){.zoom{display:none}nav small{font-size:13px}button{padding:0 14px;font-size:15px}h1{font-size:18px}}
+@media(max-height:480px){#map{width:130px;top:calc(env(safe-area-inset-top,0px) + 70px)}nav small{display:none}}
+.vol{position:fixed;z-index:2;right:var(--r);top:calc(env(safe-area-inset-top,0px) + 12px);display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:24px;background:#fff;color:#1c1713;font-weight:700;font-size:15px;text-decoration:none}
+</style></head><body><a class="vol" href="/" aria-label="Volver a la portada">Volver</a>
+<canvas id="c" tabindex="0" aria-label="Vista 360 del departamento. Arrastra o usa las flechas para mirar."></canvas>
+<header><h1>Residential Park Ñuñoa, 2D+2B</h1><p id="sub" role="status">60 m² interiores. Arrastra para mirar.</p></header>
+<div id="map"></div><div id="gos"></div>
+<nav><div id="rooms"></div><div class="zoom"><button id="zo" aria-label="Alejar">−</button><button id="zi" aria-label="Acercar">+</button></div>
+<small>Imagen referencial generada por computador a partir del plano. Medidas aproximadas; muebles, terminaciones y vista exterior son de ejemplo.</small></nav>
+<div id="msg"><span id="txt">Cargando el departamento</span><i><b id="bar"></b></i></div>
+<script>{
+const $=i=>document.getElementById(i),R=Math.PI/180,c=$('c'),gl=c.getContext('webgl2')||c.getContext('webgl');
+// Coordenadas del plano original (51 px por metro): x al oriente, y al sur. lon 0 = poniente, 90 = norte.
+const aim=(a,b,h=0)=>{const x=b[0]-a[0],y=a[1]-b[1];return [Math.atan2(y,-x)/R,Math.atan2(h-1.5,Math.hypot(x,y)/51.1)/R]};
+// archivo, nombre, posición, hacia dónde mira al llegar, saltos [destino, punto, altura]
+const P=[
+['estar','Estar',[456,158],[440,240],[[1,[505,312]],[6,[425,95],.9]]],
+['cocina','Cocina',[505,312],[420,180],[[0,[440,200],.3],[4,[322,284],1.3],[5,[286,338],1.3],[2,[232,309]]]],
+['dormitorio1','Dormitorio 1',[188,300],[100,205],[[3,[166,331],.9],[1,[262,309],.9],[6,[150,117],1]]],
+['bano1','Baño 1',[148,360],[122,400],[[2,[166,331],.9]]],
+['dormitorio2','Dormitorio 2',[292,236],[258,140],[[1,[322,286],.9]]],
+['bano2','Baño 2',[312,358],[316,420],[[1,[286,336],.9]]],
+['terraza','Terraza',[400,91],[440,30],[[0,[440,145],.9],[2,[130,108],1.3]]]
+].map(([f,n,at,to,go])=>({f:'img/rpn360/'+f+'-v1.jpg',n,at,yaw:aim(at,to)[0],pit:n[0]==='B'?-20:-9,to:go.map(g=>[g[0],...aim(at,g[1],g[2])])}));
+$('rooms').innerHTML=P.map((p,i)=>`<button id="b${i}" aria-pressed="${!i}">${p.n}</button>`).join('');
+$('gos').innerHTML=[0,1,2,3].map(k=>`<button id="go${k}" class="go" hidden></button>`).join('');
+const W=[[48,115,17,222],[48,410,449,11],[548,410,55,11],[592,58,11,363],[586,58,6,73],[211,115,4,173],[215,115,52,4],[344,115,11,173],[211,283,92,5],[65,329,83,4],[184,329,6,81],[230,334,38,4],[304,334,186,4],[261,338,4,72],[378,338,5,72],[405,338,5,72],[485,378,5,32],[48,391,17,30],[557,335,35,33]];
+$('map').innerHTML=`<svg viewBox="44 54 564 370" role="img" aria-label="Plano con tu ubicación"><path fill="#d5cec0" d="M53 62H589V131H355V117H53z"/><path fill="#f4f0e8" d="M50 115H355V131H600V419H50z"/>${W.map(w=>`<path fill="#1c1713" d="M${w[0]} ${w[1]}h${w[2]}v${w[3]}h${-w[2]}z"/>`).join('')}<path d="M65 117H211M267 117H344M355 129H553M57 115V65H587" stroke="#6b7f8a" stroke-width="4" fill="none"/><path id="eye" d="M0 0L-95-55A110 110 0 0 0-95 55Z" fill="#ff7a3d" opacity=".5"/>${P.map((p,i)=>`<g id="m${i}"><circle cx="${p.at[0]}" cy="${p.at[1]}" r="36" fill="#0000"/><circle class="d" cx="${p.at[0]}" cy="${p.at[1]}" r="13" fill="${i?'#1c1713':'#ff7a3d'}" stroke="#fff" stroke-width="5"/></g>`).join('')}</svg>`;
+let cur=0,old=0,want=0,yaw=P[0].yaw*R,pit=-9*R,fov=75,fo=75,vy=0,vp=0,mix=1,touched=false,ready=false,last=0;
+const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const fail=t=>{$('msg').hidden=false;$('txt').textContent=t;$('bar').parentElement.hidden=true};
+if(!gl)fail('Este navegador no puede mostrar la vista 360.');else{
+const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);return o};
+const pr=gl.createProgram();
+gl.attachShader(pr,sh(gl.VERTEX_SHADER,'attribute vec2 p;varying vec2 q;void main(){q=p;gl_Position=vec4(p,0.,1.);}'));
+gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,`precision highp float;varying vec2 q;uniform sampler2D a,b;uniform vec2 v,t;uniform float m;
+void main(){vec3 d=vec3(q*t,1.);float s=sin(v.y),k=cos(v.y);float y=d.y*k+s,z=k-d.y*s;
+float lon=v.x+atan(d.x,z),lat=asin(y/length(d));vec2 u=vec2(fract(.5+lon/6.2831853),.5-lat/3.1415927);
+gl_FragColor=vec4(mix(texture2D(a,u).rgb,texture2D(b,u).rgb,m),1.);}`));
+gl.linkProgram(pr);gl.useProgram(pr);
+gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+const L=gl.getAttribLocation(pr,'p');gl.enableVertexAttribArray(L);gl.vertexAttribPointer(L,2,gl.FLOAT,false,0,0);
+const U=n=>gl.getUniformLocation(pr,n),uv=U('v'),ut=U('t'),um=U('m');gl.uniform1i(U('a'),0);gl.uniform1i(U('b'),1);
+const blob=(i,show)=>P[i].b||(P[i].b=new Promise((ok,no)=>{const x=new XMLHttpRequest;x.open('GET',P[i].f);x.responseType='blob';
+ x.onprogress=e=>{if(show){$('txt').textContent='Cargando el departamento, '+(e.loaded/1e6).toFixed(1)+' MB';if(e.lengthComputable)$('bar').style.width=100*e.loaded/e.total+'%'}};
+ x.onerror=()=>no(Error('red'));x.onload=()=>x.status>=400?no(Error(x.status)):ok(x.response);x.send()}).catch(e=>{P[i].b=null;throw e}));
+// Hasta 4 vistas en la memoria gráfica, para no agotar un teléfono.
+const used=[];
+const tex=async(i,show)=>{const k=used.indexOf(i);if(k>=0)used.splice(k,1);used.push(i);if(P[i].t)return;
+ const u=URL.createObjectURL(await blob(i,show)),im=new Image;im.src=u;await im.decode();URL.revokeObjectURL(u);if(P[i].t)return;
+ const pw=Math.min(gl.getParameter(gl.MAX_TEXTURE_SIZE),4096);let s=im;if(im.width!==pw){s=document.createElement('canvas');s.width=pw;s.height=pw/2;s.getContext('2d').drawImage(im,0,0,pw,pw/2)}
+ const t=gl.createTexture();gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,s);
+ for(const [k,v] of [[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.REPEAT],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,k,v);
+ P[i].t=t;for(const o of [...used])if(used.length>4&&o!==cur&&o!==old&&o!==i){used.splice(used.indexOf(o),1);if(P[o].t){gl.deleteTexture(P[o].t);P[o].t=null}}};
+const mark=i=>{P.forEach((_,k)=>{$('b'+k).setAttribute('aria-pressed',k===i);$('m'+k).querySelector('.d').setAttribute('fill',k===i?'#ff7a3d':'#1c1713')});
+ const b=$('b'+i),r=$('rooms');r.scrollTo({left:b.offsetLeft-r.offsetLeft-(r.clientWidth-b.offsetWidth)/2,behavior:calm?'auto':'smooth'})};
+const near=()=>P[cur].to.forEach(t=>blob(t[0]).catch(()=>{}));
+const go=async i=>{want=i;touched=true;if(i===cur)return;$('b'+i).setAttribute('aria-busy','true');
+ try{await tex(i)}catch(e){$('sub').textContent=P[i].n+' no cargó. Vuelve a intentarlo.';if(want===i)want=cur;return}finally{$('b'+i).removeAttribute('aria-busy')}
+ if(want!==i||i===cur||!P[i].t)return;old=cur;cur=i;mix=calm?1:0;yaw=P[i].yaw*R;pit=P[i].pit*R;vy=vp=0;$('sub').textContent='60 m² interiores. Arrastra para mirar.';mark(i);near()};
+const draw=now=>{requestAnimationFrame(draw);if(!ready)return;const dt=Math.min(.05,(now-last)/1e3);last=now;
+ const d=Math.min(devicePixelRatio||1,2),w=Math.round(c.clientWidth*d),h=Math.round(c.clientHeight*d);if(!w||!h)return;if(c.width!==w||c.height!==h){c.width=w;c.height=h}
+ gl.viewport(0,0,w,h);if(!touched&&!calm)yaw+=dt*.05;yaw+=vy;pit+=vp;vy*=.92;vp*=.92;pit=Math.max(-1.4,Math.min(1.4,pit));fov+=(fo-fov)*.2;if(mix<1)mix=Math.min(1,mix+dt*1.6);
+ const as=w/h,ty=Math.tan(fov*R/2)/(as<1?1:Math.max(1,as/1.4)),tx=ty*as;
+ gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,P[mix<1?old:cur].t);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,P[cur].t);
+ gl.uniform2f(uv,yaw,pit);gl.uniform2f(ut,tx,ty);gl.uniform1f(um,mix);gl.drawArrays(gl.TRIANGLES,0,3);
+ $('eye').setAttribute('transform',`translate(${P[cur].at}) rotate(${yaw/R})`);
+ for(let k=0;k<4;k++){const t=P[cur].to[k],b=$('go'+k);if(!t){b.hidden=true;continue}
+  const dl=t[1]*R-yaw,la=t[2]*R,x=Math.cos(la)*Math.sin(dl),y=Math.sin(la),z=Math.cos(la)*Math.cos(dl),Y=y*Math.cos(pit)-z*Math.sin(pit),Z=z*Math.cos(pit)+y*Math.sin(pit);
+  const sx=x/Z/tx,sy=Y/Z/ty,vis=Z>.05&&Math.abs(sx)<.9&&sy<.75&&sy>-.62&&mix===1;b.hidden=!vis;
+  if(vis){const n=P[t[0]].n;if(b.textContent!==n){b.textContent=n;b.setAttribute('aria-label','Ir a '+n)}b.style.left=(sx+1)*50+'%';b.style.top=(1-sy)*50+'%'}}};
+const pts=new Map;let gap=0;const zoom=f=>{fo=Math.max(35,Math.min(95,fo*f))};
+c.addEventListener('pointerdown',e=>{c.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);touched=true;vy=vp=0;gap=0});
+c.addEventListener('pointermove',e=>{const o=pts.get(e.pointerId);if(!o)return;const n=[e.clientX,e.clientY];
+ if(pts.size===1){const k=fov*R/c.clientHeight*.8;vy=-(n[0]-o[0])*k*.4;vp=(n[1]-o[1])*k*.4;yaw-=(n[0]-o[0])*k*.6;pit+=(n[1]-o[1])*k*.6}
+ pts.set(e.pointerId,n);if(pts.size===2){const [a,b]=[...pts.values()],g=Math.hypot(a[0]-b[0],a[1]-b[1]);if(gap)zoom(gap/g);gap=g}});
+for(const t of ['pointerup','pointercancel'])c.addEventListener(t,e=>{pts.delete(e.pointerId);gap=0});
+c.addEventListener('wheel',e=>{e.preventDefault();zoom(Math.exp(e.deltaY*.001))},{passive:false});
+c.addEventListener('keydown',e=>{const k={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,1],ArrowDown:[0,-1]}[e.key];if(k){e.preventDefault();touched=true;vy=k[0]*.012;vp=k[1]*.012}});
+$('zi').onclick=()=>zoom(.85);$('zo').onclick=()=>zoom(1.18);
+for(let k=0;k<4;k++)$('go'+k).onclick=()=>go(P[cur].to[k][0]);
+P.forEach((_,i)=>{$('b'+i).onclick=$('m'+i).onclick=()=>go(i)});
+requestAnimationFrame(draw);
+tex(0,true).then(()=>{ready=true;$('msg').hidden=true;near()},()=>fail('No se pudo cargar la imagen. Recarga la página.'));
+}}</script>
+</body></html>
