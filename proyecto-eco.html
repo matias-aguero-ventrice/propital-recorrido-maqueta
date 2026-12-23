@@ -1,0 +1,53 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><meta name="description" content="Animación del departamento 1D+1B de Eco Egaña Oriente, desde la planta hasta el recorrido 360°.">
+<title>Eco Egaña animado</title>
+<style>
+@font-face{font-family:Inter;src:url(fonts/inter.woff2) format("woff2");font-weight:100 900;font-display:swap}
+:root{--l:max(5vw,16px,env(safe-area-inset-left,0px));--r:max(5vw,16px,env(safe-area-inset-right,0px));--bg:#1c1713;--ac:#ff7a3d}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:#fff;font:400 17px/1.5 Inter,system-ui,sans-serif}
+h1,h2,p{margin:0}h1{font-size:clamp(34px,5vw,56px);line-height:1.05;letter-spacing:-.02em}h2{font-size:clamp(26px,3.4vw,42px);line-height:1.1;letter-spacing:-.02em}
+#viaje{height:560vh;position:relative}
+#marco{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
+canvas{position:absolute;inset:0;width:100%;height:100%}
+.paso{position:absolute;left:var(--l);right:var(--r);bottom:calc(env(safe-area-inset-bottom,0px) + 56px);max-width:440px;opacity:0;visibility:hidden}
+.paso p{margin-top:10px;color:#e6ddd4}
+.alto{bottom:auto;top:calc(env(safe-area-inset-top,0px) + 84px);max-width:460px}
+.velo{position:absolute;inset:auto 0 0;height:46%;background:linear-gradient(#1c171300,#1c1713e6);pointer-events:none}
+.fin{height:64%;opacity:0;background:linear-gradient(#1c171300,#1c1713b8 45%,#1c1713d9)}a.b{display:inline-flex;align-items:center;min-height:48px;padding:0 22px;border-radius:26px;background:var(--ac);color:#1c1713;font-weight:700;text-decoration:none;margin-top:18px}
+a.v{position:fixed;z-index:3;right:var(--r);top:calc(env(safe-area-inset-top,0px) + 14px);display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:24px;background:#fff;color:#1c1713;font-weight:700;font-size:15px;text-decoration:none}
+a:focus-visible{outline:3px solid #fff;outline-offset:3px}
+#avance{position:absolute;left:0;bottom:0;height:3px;width:100%;background:var(--ac);transform-origin:0 0;transform:scaleX(0)}
+footer{padding:36px var(--r) calc(env(safe-area-inset-bottom,0px) + 36px) var(--l);font-size:14px;color:#cfc4b9}footer p{max-width:70ch}
+@media(min-width:900px){.paso{bottom:9vh}.alto{bottom:auto}}
+@media(prefers-reduced-motion:reduce){#viaje{height:auto}#marco{position:relative}#avance{display:none}}
+@media(prefers-reduced-motion:reduce){.velo:not(.fin){top:0;bottom:0;height:auto;background:linear-gradient(#1c1713f2,#1c1713cc 24%,#1c171300 46%,#1c171300 60%,#1c1713e6)}}</style></head><body>
+<a class="v" href="/">Volver</a>
+<main><section id="viaje" aria-label="Animación: el departamento se arma desde la planta"><div id="marco">
+<canvas id="c" role="img" aria-label="Departamento de un dormitorio y un baño que se construye desde su planta hasta quedar amoblado"></canvas><div class="velo"></div><div class="velo fin" id="fin"></div>
+<div class="paso alto" data-a="-1" data-b=".045"><h1>Eco Egaña Oriente</h1><p>1 dormitorio, 1 baño. Desliza para ver cómo se arma.</p></div>
+<div class="paso" data-a=".15" data-b=".33"><h2>De la planta al espacio</h2><p>Los muros suben sobre el mismo plano del proyecto.</p></div>
+<div class="paso" data-a=".38" data-b=".56"><h2>Cada ambiente, amoblado</h2><p>Estar con cocina e isla, dormitorio con clóset y terraza.</p></div>
+<div class="paso" data-a=".61" data-b=".76"><h2>Todo en una mirada</h2><p>38 m² interiores, medidas aproximadas.</p></div>
+<div class="paso" data-a=".95" data-b="2"><h2>Ahora, entra</h2><p>Recorre cinco puntos del departamento en 360°.</p><a class="b" href="eco360.html">Entrar al recorrido</a></div>
+<div id="avance"></div></div></section></main>
+<footer><p>Imágenes referenciales generadas por computador a partir de la planta y de imágenes del proyecto. Medidas aproximadas; muebles, algunas terminaciones y vista exterior son de ejemplo.</p></footer>
+<script>{
+const N=96,$=i=>document.getElementById(i),c=$('c'),g=c.getContext('2d'),v=$('viaje'),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const dir='img/eco-anim/'+(Math.min(innerWidth,screen.width)<700?'m':'d')+'/',F=Array(N+1).fill(null),pasos=[...document.querySelectorAll('.paso')];
+const clamp=x=>Math.max(0,Math.min(1,x)),sm=x=>(x=clamp(x))*x*(3-2*x);
+let cur=0,want=0,drawn=-1,W=0,H=0;
+// Primero pocos cuadros repartidos y después los intermedios: se puede deslizar antes de que termine la carga.
+const orden=[0,N];for(const s of [16,8,4,2,1])for(let i=0;i<N;i+=s)if(!orden.includes(i))orden.push(i);
+let k=0;const carga=async()=>{while(k<orden.length){const i=orden[k++],m=new Image;m.src=dir+String(i).padStart(3,'0')+'-v1.webp';try{await m.decode();F[i]=m;drawn=-1;pide()}catch(e){}}};
+const cerca=i=>{for(let d=0;d<N;d++){if(F[i-d])return F[i-d];if(i+d<N&&F[i+d])return F[i+d]}return null};
+const pinta=()=>{const i=Math.round(clamp(cur/.96)*(N-1)),m=calm?cerca(66):cerca(i);if(!m)return;const v0=W<H,e=calm?0:v0?sm((cur-.66)/.12):sm((cur-.72)/.18),t=calm?0:1-sm((cur-.05)/.12);
+ const a=Math.min(W/1280,H/800)*(W<H?1.12:1),b=Math.max(W/1280,H/800),s=(a+(b-a)*e)*(1-(v0?.08:.32)*t),w=1280*s,h=800*s;
+ g.globalAlpha=1;g.fillStyle='#1c1713';g.fillRect(0,0,W,H);const x=(W-w)/2+(v0?0:W*.2*t),y=(H-h)/2+(v0?H*(.14*t-.06*(1-e)):0);g.drawImage(m,x,y,w,h);
+ const f=calm?0:sm((cur-.925)/.055);if(f&&F[N]){g.globalAlpha=f;g.drawImage(F[N],x,y,w,h)}};
+const textos=()=>{for(const p of pasos){const a=+p.dataset.a,b=+p.dataset.b,o=calm?(b>1?1:a<0?1:0):Math.min(sm((cur-a)/.03),1-sm((cur-b)/.03));p.style.opacity=o;p.style.visibility=o>.02?'visible':'hidden'}$('fin').style.opacity=calm?0:sm((cur-.93)/.04);$('avance').style.transform=`scaleX(${cur})`};
+let on=false;const pide=()=>{if(!on){on=true;requestAnimationFrame(paso)}};
+const paso=()=>{on=false;const d=want-cur;cur=Math.abs(d)<.0006?want:cur+d*.16;if(cur!==drawn){pinta();textos();drawn=cur}if(cur!==want)pide()};
+const mide=()=>{const r=v.getBoundingClientRect();want=calm?0:clamp(-r.top/(r.height-innerHeight));pide()};
+const talla=()=>{const q=Math.min(devicePixelRatio||1,2);W=c.width=Math.round(c.clientWidth*q);H=c.height=Math.round(c.clientHeight*q);drawn=-1;mide()};
+addEventListener('scroll',mide,{passive:true});addEventListener('resize',talla);talla();for(let i=0;i<5;i++)carga();
+}</script></body></html>
